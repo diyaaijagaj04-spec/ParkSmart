@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Parking Slots - Admin Control{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    
+    <!-- Admin Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand" style="color:var(--red-occupied);">
+            <i data-lucide="shield"></i>
+            <span>Admin Control</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="{{ url_for('admin_dashboard') }}">
+                    <i data-lucide="layout-grid"></i> Dashboard
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('manage_users') }}">
+                    <i data-lucide="users"></i> Manage Users
+                </a>
+            </li>
+            <li class="sidebar-item active">
+                <a href="{{ url_for('manage_slots') }}">
+                    <i data-lucide="parking-square"></i> Manage Slots
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('manage_locations') }}">
+                    <i data-lucide="map"></i> Manage Locations
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('manage_bookings') }}">
+                    <i data-lucide="book-open"></i> Manage Bookings
+                </a>
+            </li>
+        </ul>
+    </aside>
+    
+    <!-- Main Content Console -->
+    <div class="dashboard-content">
+        <div class="dashboard-title-bar">
+            <div>
+                <h2>Manage Parking Slots</h2>
+                <p>Configure individual Car or Bike slots, bind them to facilities, or change occupancy states</p>
+            </div>
+        </div>
+        
+        <div class="bento-grid" style="grid-template-columns: 0.8fr 1.2fr;">
+            
+            <!-- Create slot panel form -->
+            <div class="form-panel" style="margin: 0;">
+                <h3 style="font-size:1.25rem; font-weight:800; margin-bottom:1.5rem; color:var(--secondary-color);">
+                    <i data-lucide="plus-circle" style="color:var(--primary-color); vertical-align:middle; margin-right:4px;"></i>
+                    Configure New Slot
+                </h3>
+                
+                <form action="{{ url_for('manage_slots') }}" method="POST">
+                    <div class="form-group">
+                        <label for="addSlotNum">Slot Identifier / Number</label>
+                        <input type="text" name="slot_number" id="addSlotNum" class="form-control" placeholder="E.g. DP-C04" required style="text-transform: uppercase;">
+                        <small style="font-size:11px; color:#64748b;">Unique short code identifier (e.g. PL-C01, PL-B01).</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="addSlotVehicle">Slot Vehicle Type</label>
+                        <select name="vehicle_type" id="addSlotVehicle" class="form-control">
+                            <option value="Car">Car</option>
+                            <option value="Bike">Bike</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="addSlotLoc">Assign Facility Location</label>
+                        <select name="location_id" id="addSlotLoc" class="form-control" required>
+                            <option value="" disabled selected>-- Select Location --</option>
+                            {% for loc in locations %}
+                                <option value="{{ loc.location_id }}">{{ loc.parking_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="addSlotStatus">Initial Status</label>
+                        <select name="status" id="addSlotStatus" class="form-control">
+                            <option value="Available">Available (Green)</option>
+                            <option value="Occupied">Occupied (Red)</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding:0.8rem; margin-top:0.5rem;">
+                        <i data-lucide="plus"></i> Generate Slot Space
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Slots Listing -->
+            <div style="display:flex; flex-direction:column; gap:1.5rem;">
+                <!-- Search bar -->
+                <div class="search-input-wrapper" style="max-width:100%;">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="searchSlots" class="form-control" placeholder="Search slots by identifier, facility name, status...">
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="custom-table" id="slotsTable">
+                        <thead>
+                            <tr>
+                                <th>Slot ID</th>
+                                <th>Code</th>
+                                <th>Vehicle Class</th>
+                                <th>Facility Location</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if slots %}
+                                {% for s in slots %}
+                                    <tr>
+                                        <td style="font-weight: 700;">#{{ s.slot_id }}</td>
+                                        <td style="font-weight: 800; color:var(--primary-color);">{{ s.slot_number }}</td>
+                                        <td>
+                                            <span style="display:inline-flex; align-items:center; gap:4px;">
+                                                <i data-lucide="{{ 'car' if s.vehicle_type == 'Car' else 'bike' }}" style="width:14px; color:#64748b;"></i>
+                                                {{ s.vehicle_type }}
+                                            </span>
+                                        </td>
+                                        <td style="font-weight: 600; color:var(--secondary-color);">{{ s.parking_name }}</td>
+                                        <td>
+                                            <span class="badge badge-{{ s.status.lower() }}">
+                                                <span class="slot-status-indicator indicator-{{ s.status.lower() }}" style="margin-right:2px;"></span>
+                                                {{ s.status }}
+                                            </span>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <div class="action-buttons" style="justify-content:flex-end;">
+                                                <!-- Edit slot trigger -->
+                                                <button class="btn-icon btn-icon-blue" title="Edit Slot Details"
+                                                        onclick='openSlotEditModal({
+                                                            slot_id: "{{ s.slot_id }}",
+                                                            slot_number: "{{ s.slot_number }}",
+                                                            vehicle_type: "{{ s.vehicle_type }}",
+                                                            location_id: "{{ s.location_id }}",
+                                                            status: "{{ s.status }}"
+                                                        })'>
+                                                    <i data-lucide="edit-3" style="width:14px;"></i>
+                                                </button>
+                                                
+                                                <!-- Delete Slot -->
+                                                <button class="btn-icon btn-icon-red" title="Delete Slot" onclick="adminDeleteSlot('{{ s.slot_id }}')">
+                                                    <i data-lucide="trash-2" style="width:14px;"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" style="text-align: center; padding: 3rem; color: #64748b;">
+                                        <i data-lucide="parking-square" style="margin: 0 auto 0.5rem auto; display:block; width:36px; height:36px;"></i>
+                                        No parking slots configured.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Output locations array safely as a globally parsed JSON object for edit dropdown queries -->
+<script>
+    window.adminLocationsRegistry = {{ locations | tojson }};
+    document.addEventListener('DOMContentLoaded', () => {
+        setupTableSearchAndFilter('slotsTable', 'searchSlots');
+    });
+</script>
+{% endblock %}

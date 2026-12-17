@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Book Parking Slot - PARKSMART{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i data-lucide="layout-dashboard"></i>
+            <span>User Panel</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard') }}">
+                    <i data-lucide="gauge"></i> Dashboard
+                </a>
+            </li>
+            <li class="sidebar-item active">
+                <a href="{{ url_for('book_slot') }}">
+                    <i data-lucide="calendar-plus"></i> Book Slot
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('booking_history') }}">
+                    <i data-lucide="history"></i> Booking History
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('parking_locations') }}">
+                    <i data-lucide="map-pin"></i> Find Garages
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('profile') }}">
+                    <i data-lucide="settings"></i> Profile Settings
+                </a>
+            </li>
+        </ul>
+    </aside>
+    
+    <!-- Main Content -->
+    <div class="dashboard-content">
+        <div class="dashboard-title-bar">
+            <div>
+                <h2>Reserve a Parking Slot</h2>
+                <p>Choose your facility, input plates, and pick your preferred available parking space</p>
+            </div>
+        </div>
+        
+        <div class="bento-grid" style="grid-template-columns: 0.9fr 1.1fr;">
+            
+            <!-- Reservation Form -->
+            <div class="form-panel" style="margin: 0;">
+                <h3 style="font-size:1.25rem; font-weight:800; margin-bottom:1.5rem; color:var(--secondary-color);">
+                    <i data-lucide="clipboard-list" style="color:var(--primary-color); vertical-align:middle; margin-right:4px;"></i>
+                    Reservation Form
+                </h3>
+                
+                <form id="bookSlotForm" action="{{ url_for('book_slot') }}" method="POST">
+                    
+                    <!-- Location Selection -->
+                    <div class="form-group">
+                        <label for="bookLocationSelect">Select Parking Facility</label>
+                        <select name="location_id" id="bookLocationSelect" class="form-control" required>
+                            <option value="" disabled selected>-- Choose Garage --</option>
+                            {% for loc in locations %}
+                                <option value="{{ loc.location_id }}">{{ loc.parking_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Vehicle Config -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bookVehicleSelect">Vehicle Category</label>
+                            <select name="vehicle_type" id="bookVehicleSelect" class="form-control" required>
+                                <option value="Car">Car</option>
+                                <option value="Bike">Bike</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="bookVehicleNumber">License Plate Number</label>
+                            <input type="text" name="vehicle_number" id="bookVehicleNumber" class="form-control" placeholder="E.g. CA12345" required style="text-transform: uppercase;">
+                        </div>
+                    </div>
+                    
+                    <!-- Scheduling Config -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bookDate">Reservation Date</label>
+                            <input type="date" name="booking_date" id="bookDate" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="bookTime">Target Entry Time</label>
+                            <input type="time" name="entry_time" id="bookTime" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Selected visual placeholder -->
+                    <div style="background:rgba(26, 115, 232, 0.05); border:1px solid rgba(26, 115, 232, 0.15); border-radius:8px; padding:1rem; margin-top:1.5rem; margin-bottom:1.5rem;">
+                        <span style="font-size:0.85rem; color:#64748b; font-weight:600;">Selected Spot:</span>
+                        <span id="selectedSlotDisplay" style="font-weight:800; color:var(--primary-color); margin-left:0.5rem; font-size:1.05rem;">
+                            None Selected (Auto Assigns)
+                        </span>
+                        <input type="hidden" name="slot_id" id="hiddenSlotIdInput">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width:100%; padding:0.85rem;">
+                        <i data-lucide="check-square"></i> Confirm & Book Spot
+                    </button>
+                    
+                </form>
+            </div>
+            
+            <!-- Interactive visual matrix grid -->
+            <div class="slots-visualizer" id="slotVisualizerSection" style="display: none; transition: opacity 0.3s;">
+                <h3 style="font-size:1.25rem; font-weight:800; color:var(--secondary-color);">
+                    <i data-lucide="grid" style="color:var(--green-available); vertical-align:middle; margin-right:4px;"></i>
+                    Visual Slot Selection Map
+                </h3>
+                <p style="font-size:0.85rem; color:#64748b; margin-top:4px;">
+                    Select an available green box to lock that space, or submit the form directly to let the system auto-allocate a space for you.
+                </p>
+                
+                <div style="display:flex; gap:1.5rem; font-size:0.8rem; font-weight:700; margin-top:1rem; border-bottom:1px solid var(--border-light); padding-bottom:1rem;">
+                    <span style="display:flex; align-items:center; gap:6px;"><span class="slot-status-indicator indicator-available"></span> AVAILABLE (CLICK TO SELECT)</span>
+                    <span style="display:flex; align-items:center; gap:6px;"><span class="slot-status-indicator indicator-occupied"></span> OCCUPIED (LOCKED)</span>
+                </div>
+                
+                <!-- Dynamic grid -->
+                <div class="slots-grid" id="interactiveSlotsGrid"></div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Output dynamic database slots structured by location safely as a JS JSON variable -->
+<script id="slotsDataRegistry" type="application/json">
+    {{ slots_by_location | tojson }}
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Enforce booking date minimum to today
+        const dateInput = document.getElementById('bookDate');
+        if (dateInput) {
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.min = today;
+            dateInput.value = today;
+        }
+
+        // Set default time to current time
+        const timeInput = document.getElementById('bookTime');
+        if (timeInput) {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            timeInput.value = `${hours}:${minutes}`;
+        }
+
+        // Parse slots data
+        try {
+            const registry = JSON.parse(document.getElementById('slotsDataRegistry').textContent);
+            initInteractiveBooking(registry);
+        } catch(e) {
+            console.error("Registry parsing error: ", e);
+        }
+    });
+</script>
+{% endblock %}

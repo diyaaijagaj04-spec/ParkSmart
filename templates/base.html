@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PARKSMART - Parking Slot Registration System{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet.js Maps CDN -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <!-- Lucide Vector Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Core Application Stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    
+    <!-- Navigation Header -->
+    <header id="headerBar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo">
+                <i data-lucide="parking-circle"></i>
+                <span>PARKSMART</span>
+            </a>
+            
+            <ul class="nav-menu">
+                {% if session.get('admin_id') %}
+                    <!-- Admin Menu Links -->
+                    <li><a href="{{ url_for('admin_dashboard') }}" class="nav-link">Admin Panel</a></li>
+                    <li><a href="{{ url_for('manage_users') }}" class="nav-link">Users</a></li>
+                    <li><a href="{{ url_for('manage_slots') }}" class="nav-link">Slots</a></li>
+                    <li><a href="{{ url_for('manage_locations') }}" class="nav-link">Locations</a></li>
+                    <li><a href="{{ url_for('manage_bookings') }}" class="nav-link">Bookings</a></li>
+                {% else %}
+                    <!-- Regular User or Guest Menu Links -->
+                    <li><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+                    <li><a href="{{ url_for('parking_locations') }}" class="nav-link">Find Parking</a></li>
+                    {% if session.get('user_id') %}
+                        <li><a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a></li>
+                        <li><a href="{{ url_for('book_slot') }}" class="nav-link">Book Slot</a></li>
+                        <li><a href="{{ url_for('booking_history') }}" class="nav-link">My Bookings</a></li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+            
+            <div class="nav-buttons">
+                <!-- Theme Toggle Button -->
+                <button id="themeToggleBtn" class="theme-toggle-btn" title="Toggle theme">
+                    <i data-lucide="moon"></i>
+                </button>
+                
+                {% if session.get('admin_id') %}
+                    <!-- Admin Authenticated Buttons -->
+                    <span class="admin-header-badge">ADMIN</span>
+                    <a href="{{ url_for('admin_logout') }}" class="btn btn-danger">
+                        <i data-lucide="log-out"></i> Logout
+                    </a>
+                {% else %}
+                    {% if session.get('user_id') %}
+                        <!-- User Authenticated Buttons -->
+                        <a href="{{ url_for('profile') }}" class="btn btn-secondary">
+                            <i data-lucide="user"></i> {{ session.get('user_name', 'Profile') }}
+                        </a>
+                        <a href="{{ url_for('logout') }}" class="btn btn-danger">
+                            <i data-lucide="log-out"></i> Logout
+                        </a>
+                    {% else %}
+                        <!-- Guest Buttons -->
+                        <a href="{{ url_for('login') }}" class="btn btn-secondary">Login</a>
+                        <a href="{{ url_for('register') }}" class="btn btn-primary">Register</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Flash Messages dispatch via elegant Toasts -->
+    <script>
+      window.addEventListener('DOMContentLoaded', () => {
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+          showToast({{ message | tojson }}, "{{ 'error' if category == 'danger' else (category if category else 'info') }}");
+        {% endfor %}
+      });
+    </script>
+
+    <!-- Main dynamic body content -->
+    <main style="flex-grow: 1; display: flex; flex-direction: column;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Global Footer -->
+    <footer id="globalFooter">
+        <div class="footer-container">
+            <div class="footer-info">
+                <h3>PARKSMART</h3>
+                <p>Ensuring stress-free, modern, and rapid parking slot reservations at premium facilities globally. Backed by real-time slot tracking and smart map routers.</p>
+                <div class="footer-socials">
+                    <a href="#"><i data-lucide="facebook"></i></a>
+                    <a href="#"><i data-lucide="twitter"></i></a>
+                    <a href="#"><i data-lucide="instagram"></i></a>
+                    <a href="#"><i data-lucide="linkedin"></i></a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Reservations</h4>
+                <ul>
+                    <li><a href="{{ url_for('parking_locations') }}">Find Facilities</a></li>
+                    <li><a href="{{ url_for('book_slot') }}">Book a Car Slot</a></li>
+                    <li><a href="{{ url_for('book_slot') }}">Reserve a Bike Bay</a></li>
+                    <li><a href="{{ url_for('index') }}">How It Works</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Support & Contacts</h4>
+                <ul>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="mailto:support@parksmart.com">support@parksmart.com</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 PARKSMART Inc. All rights reserved.</p>
+            <div style="display:flex; gap:1.5rem;">
+                <a href="{{ url_for('admin_login') }}" style="color:#64748b; text-decoration:none; font-weight:600;">Admin Access</a>
+                <span style="color:#475569;">|</span>
+                <span>Time: 2026-07-18</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Global Application Scripts -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/validation.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}My Booking History - PARKSMART{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i data-lucide="layout-dashboard"></i>
+            <span>User Panel</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard') }}">
+                    <i data-lucide="gauge"></i> Dashboard
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('book_slot') }}">
+                    <i data-lucide="calendar-plus"></i> Book Slot
+                </a>
+            </li>
+            <li class="sidebar-item active">
+                <a href="{{ url_for('booking_history') }}">
+                    <i data-lucide="history"></i> Booking History
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('parking_locations') }}">
+                    <i data-lucide="map-pin"></i> Find Garages
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('profile') }}">
+                    <i data-lucide="settings"></i> Profile Settings
+                </a>
+            </li>
+        </ul>
+    </aside>
+    
+    <!-- Content Console -->
+    <div class="dashboard-content">
+        <div class="dashboard-title-bar">
+            <div>
+                <h2>My Reservation History</h2>
+                <p>Track your previous and current parking receipts, print vouchers, or cancel upcoming plans</p>
+            </div>
+        </div>
+        
+        <!-- Search and filters -->
+        <div class="search-filter-bar">
+            <div class="search-input-wrapper">
+                <i data-lucide="search"></i>
+                <input type="text" id="searchBookings" class="form-control" placeholder="Search plates, garage names, or slot codes...">
+            </div>
+            
+            <select id="filterStatusSelect" class="form-control filter-select">
+                <option value="">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+            </select>
+        </div>
+        
+        <!-- Responsive bookings table -->
+        <div class="table-responsive">
+            <table class="custom-table" id="bookingsTable">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Plaza Facility</th>
+                        <th>Slot No.</th>
+                        <th>Plate Number</th>
+                        <th>Vehicle Type</th>
+                        <th>Reserve Date</th>
+                        <th>Entry Time</th>
+                        <th>Exit Time</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if bookings %}
+                        {% for b in bookings %}
+                            <tr>
+                                <td style="font-weight: 700;">#{{ b.booking_id }}</td>
+                                <td>
+                                    <div style="font-weight:600; color:var(--secondary-color);">{{ b.parking_name }}</div>
+                                    <div style="font-size:11px; color:#64748b;">{{ b.address }}</div>
+                                </td>
+                                <td style="font-weight: 700; color:var(--primary-color);">{{ b.slot_number }}</td>
+                                <td style="text-transform: uppercase; font-weight:600;">{{ b.vehicle_number }}</td>
+                                <td>
+                                    <span style="display:inline-flex; align-items:center; gap:4px;">
+                                        <i data-lucide="{{ 'car' if b.vehicle_type == 'Car' else 'bike' }}" style="width:14px; color:#64748b;"></i>
+                                        {{ b.vehicle_type }}
+                                    </span>
+                                </td>
+                                <td>{{ b.booking_date }}</td>
+                                <td>{{ b.entry_time }}</td>
+                                <td>{{ b.exit_time if b.exit_time else '--' }}</td>
+                                <td>
+                                    <span class="badge badge-{{ b.status.lower() }}">{{ b.status }}</span>
+                                </td>
+                                <td style="text-align: right;">
+                                    <div class="action-buttons" style="justify-content:flex-end;">
+                                        <!-- Voucher Printer -->
+                                        <button class="btn-icon btn-icon-blue" title="Print Ticket Receipt" 
+                                                onclick='printBookingReceipt({
+                                                    booking_id: "{{ b.booking_id }}",
+                                                    customer_name: "{{ session.get("user_name") }}",
+                                                    parking_name: "{{ b.parking_name }}",
+                                                    slot_number: "{{ b.slot_number }}",
+                                                    vehicle_type: "{{ b.vehicle_type }}",
+                                                    vehicle_number: "{{ b.vehicle_number }}",
+                                                    booking_date: "{{ b.booking_date }}",
+                                                    entry_time: "{{ b.entry_time }}",
+                                                    status: "{{ b.status }}"
+                                                })'>
+                                            <i data-lucide="printer" style="width:16px;"></i>
+                                        </button>
+                                        
+                                        {% if b.status == 'Active' %}
+                                            <!-- Cancel action -->
+                                            <button class="btn-icon btn-icon-red" title="Cancel Reservation" onclick="cancelBookingAction('{{ b.booking_id }}')">
+                                                <i data-lucide="x-circle" style="width:16px;"></i>
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="10" style="text-align: center; padding: 3rem; color: #64748b;">
+                                <i data-lucide="folder-open" style="margin: 0 auto 0.5rem auto; display:block; width:36px; height:36px;"></i>
+                                You have not booked any parking slots yet.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Setup instant client-side table filter
+        // Table search targets all inputs; dropdown targets Status (Column 8, 0-indexed)
+        setupTableSearchAndFilter('bookingsTable', 'searchBookings', 'filterStatusSelect', 8);
+    });
+</script>
+{% endblock %}

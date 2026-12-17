@@ -1,0 +1,106 @@
+{
+  "users": [],
+  "admins": [
+    {
+      "admin_id": 1,
+      "username": "admin",
+      "password": "admin123"
+    }
+  ],
+  "parking_locations": [
+    {
+      "location_id": 1,
+      "parking_name": "Downtown Plaza Parking",
+      "address": "123 Main St, San Francisco, CA",
+      "latitude": 37.774929,
+      "longitude": -122.419416
+    },
+    {
+      "location_id": 2,
+      "parking_name": "Bayview Hub Garage",
+      "address": "456 Beach Blvd, San Francisco, CA",
+      "latitude": 37.807755,
+      "longitude": -122.427315
+    },
+    {
+      "location_id": 3,
+      "parking_name": "Metro Transit Parking",
+      "address": "789 Transit Rd, San Francisco, CA",
+      "latitude": 37.762831,
+      "longitude": -122.434857
+    }
+  ],
+  "parking_slots": [
+    {
+      "slot_id": 1,
+      "slot_number": "DP-C01",
+      "vehicle_type": "Car",
+      "status": "Available",
+      "location_id": 1
+    },
+    {
+      "slot_id": 2,
+      "slot_number": "DP-C02",
+      "vehicle_type": "Car",
+      "status": "Available",
+      "location_id": 1
+    },
+    {
+      "slot_id": 3,
+      "slot_number": "DP-C03",
+      "vehicle_type": "Car",
+      "status": "Occupied",
+      "location_id": 1
+    },
+    {
+      "slot_id": 4,
+      "slot_number": "DP-B01",
+      "vehicle_type": "Bike",
+      "status": "Available",
+      "location_id": 1
+    },
+    {
+      "slot_id": 5,
+      "slot_number": "DP-B02",
+      "vehicle_type": "Bike",
+      "status": "Available",
+      "location_id": 1
+    },
+    {
+      "slot_id": 6,
+      "slot_number": "BV-C01",
+      "vehicle_type": "Car",
+      "status": "Available",
+      "location_id": 2
+    },
+    {
+      "slot_id": 7,
+      "slot_number": "BV-C02",
+      "vehicle_type": "Car",
+      "status": "Occupied",
+      "location_id": 2
+    },
+    {
+      "slot_id": 8,
+      "slot_number": "BV-B01",
+      "vehicle_type": "Bike",
+      "status": "Available",
+      "location_id": 2
+    },
+    {
+      "slot_id": 9,
+      "slot_number": "MT-C01",
+      "vehicle_type": "Car",
+      "status": "Available",
+      "location_id": 3
+    },
+    {
+      "slot_id": 10,
+      "slot_number": "MT-B01",
+      "vehicle_type": "Bike",
+      "status": "Available",
+      "location_id": 3
+    }
+  ],
+  "bookings": []
+}

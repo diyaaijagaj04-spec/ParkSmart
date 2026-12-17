@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Find Garages - PARKSMART Map Finder{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i data-lucide="layout-dashboard"></i>
+            <span>User Panel</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard') }}">
+                    <i data-lucide="gauge"></i> Dashboard
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('book_slot') }}">
+                    <i data-lucide="calendar-plus"></i> Book Slot
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('booking_history') }}">
+                    <i data-lucide="history"></i> Booking History
+                </a>
+            </li>
+            <li class="sidebar-item active">
+                <a href="{{ url_for('parking_locations') }}">
+                    <i data-lucide="map-pin"></i> Find Garages
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('profile') }}">
+                    <i data-lucide="settings"></i> Profile Settings
+                </a>
+            </li>
+        </ul>
+    </aside>
+    
+    <!-- Main Content Console -->
+    <div class="dashboard-content">
+        <div class="dashboard-title-bar">
+            <div>
+                <h2>Interactive Parking Locator</h2>
+                <p>Locate PARKSMART garages near you and check current real-time spot occupancy before driving</p>
+            </div>
+        </div>
+        
+        <div class="bento-grid" style="grid-template-columns: 0.7fr 1.3fr;">
+            
+            <!-- Plaza Locations Sidebar Listing -->
+            <div style="display:flex; flex-direction:column; gap:1.2rem; overflow-y:auto; max-height:480px;">
+                {% if locations %}
+                    {% for loc in locations %}
+                        <div class="glass-card" style="padding: 1.25rem; margin: 0; cursor: pointer; border-left: 4px solid var(--primary-color);"
+                             onclick="zoomToMarker('{{ loc.latitude }}', '{{ loc.longitude }}', '{{ loc.parking_name }}')">
+                            <h4 style="font-weight:800; font-size:1.05rem; color:var(--secondary-color); margin-bottom:0.25rem;">
+                                {{ loc.parking_name }}
+                            </h4>
+                            <p style="font-size:0.8rem; color:#64748b; margin-bottom:0.75rem;">
+                                <i data-lucide="map-pin" style="width:12px; height:12px; vertical-align:middle;"></i>
+                                {{ loc.address }}
+                            </p>
+                            
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div style="font-size:0.8rem; font-weight:700;">
+                                    <span style="color:var(--green-available);">Available: {{ loc.available_slots }}</span>
+                                    <span style="color:#64748b; margin-left:8px;">Total: {{ loc.total_slots }}</span>
+                                </div>
+                                <a href="{{ url_for('book_slot') }}?location_id={{ loc.location_id }}" class="btn btn-secondary" style="padding:0.4rem 0.8rem; font-size:0.75rem;">
+                                    Book Spot
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="glass-card" style="padding: 1.5rem; text-align:center; color:#64748b;">
+                        No parking plazas currently configured in the database system.
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Leaflet Map Container -->
+            <div class="map-container" id="leafletMap" style="height: 480px;"></div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Safe registration JSON serialization of location coordinates -->
+<script id="locationsRegistryData" type="application/json">
+    {{ locations | tojson }}
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        try {
+            const locations = JSON.parse(document.getElementById('locationsRegistryData').textContent);
+            // Initialize global Leaflet map centered around SF
+            initParkingMap(locations);
+        } catch (e) {
+            console.error("Locations registry parse error: ", e);
+        }
+    });
+
+    // Helper zoom fly-to action when clicking sidebar locations
+    function zoomToMarker(lat, lng, label) {
+        if (window.mapInstance) {
+            const latitude = parseFloat(lat);
+            const longitude = parseFloat(lng);
+            if (!isNaN(latitude) && !isNaN(longitude)) {
+                window.mapInstance.flyTo([latitude, longitude], 15, {
+                    animate: true,
+                    duration: 1.5
+                });
+                showToast(`Focusing: ${label}`, 'info');
+            }
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}PARKSMART - Stress-Free Parking Slot Registration System{% endblock %}
+
+{% block content %}
+<!-- Hero Layout Block -->
+<section class="hero-section">
+    <div class="hero-content">
+        <h1>Smart Parking<br>For <span>Smart Drivers</span></h1>
+        <p>Tired of circling around block after block? PARKSMART lets you secure a dedicated parking slot at premier city locations in seconds. Explore available spots instantly and secure your piece of mind.</p>
+        <div style="display:flex; gap:1.2rem;">
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('book_slot') }}" class="btn btn-primary" id="btnHeroBook">
+                    <i data-lucide="calendar-plus"></i> Reserve Slot Now
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" id="btnHeroDashboard">
+                    View My Dashboard
+                </a>
+            {% else %}
+                <a href="{{ url_for('register') }}" class="btn btn-primary" id="btnHeroRegister">
+                    Get Started Free <i data-lucide="arrow-right"></i>
+                </a>
+                <a href="{{ url_for('parking_locations') }}" class="btn btn-secondary" id="btnHeroExplore">
+                    Explore Locations
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="hero-illustration">
+        <div class="illustration-box" id="heroIllustration">
+            <i class="car-icon" data-lucide="car"></i>
+            <h3 style="font-size:1.5rem; font-weight:800; color:#1a73e8; margin-bottom:0.5rem;">PARKSMART</h3>
+            <p style="font-size:0.9rem; color:#64748b; margin-bottom:1.5rem; max-width:300px;">
+                Secure. Real-time. Automated allocation systems for Cars and Bikes.
+            </p>
+            <div style="display:flex; gap:10px;">
+                <span class="badge badge-active"><i data-lucide="check" style="width:14px; margin-right:4px;"></i> LIVE SPOT MAPS</span>
+                <span class="badge badge-completed"><i data-lucide="shield" style="width:14px; margin-right:4px;"></i> SECURE GATES</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Grid Layout Block -->
+<section class="features-section" id="features">
+    <div class="section-header">
+        <h2>Innovative Parking Features</h2>
+        <p>Our platform replaces outdated gating processes with fully integrated visual slot bookings and live digital map routing.</p>
+    </div>
+    
+    <div class="features-grid">
+        <!-- Feature 1 -->
+        <div class="feature-card" id="featSecure">
+            <div class="feature-icon"><i data-lucide="shield-check"></i></div>
+            <h3>Secure Booking</h3>
+            <p>Every booking triggers an exclusive digital permit slot. Rest assured knowing your chosen space is locked from entry until you arrive.</p>
+        </div>
+        
+        <!-- Feature 2 -->
+        <div class="feature-card" id="featRealTime">
+            <div class="feature-icon"><i data-lucide="activity"></i></div>
+            <h3>Real-Time Spot Checking</h3>
+            <p>Our visual maps let you instantly see available, occupied, and maintenance slot states across all facilities live.</p>
+        </div>
+        
+        <!-- Feature 3 -->
+        <div class="feature-card" id="featEasyReg">
+            <div class="feature-icon"><i data-lucide="user-plus"></i></div>
+            <h3>Easy Registration</h3>
+            <p>Register an account in less than a minute. Save your car/bike plates for lightning-fast one-click slot reservations.</p>
+        </div>
+        
+        <!-- Feature 4 -->
+        <div class="feature-card" id="featLiveMap">
+            <div class="feature-icon"><i data-lucide="map-pin"></i></div>
+            <h3>Interactive Leaflet Maps</h3>
+            <p>Utilize OpenStreetMap integrations to find garages nearest to you, get address coordinates, and check remaining spots.</p>
+        </div>
+        
+        <!-- Feature 5 -->
+        <div class="feature-card" id="featAdmin">
+            <div class="feature-icon"><i data-lucide="sliders"></i></div>
+            <h3>Admin Management</h3>
+            <p>Complete control systems for operators to add new garages, create slots, view users, and check current occupancy rates.</p>
+        </div>
+    </div>
+</section>
+
+<!-- About / How the system works Section -->
+<section class="works-section" id="how-it-works">
+    <div class="section-header">
+        <h2>How PARKSMART Works</h2>
+        <p>Three simple steps to transition from traffic chaos to a perfectly parked vehicle.</p>
+    </div>
+    
+    <div class="works-grid">
+        <!-- Step 1 -->
+        <div class="work-step" id="step1">
+            <div class="step-num">1</div>
+            <h3>Choose Your Location</h3>
+            <p>Browse our integrated map to find parking plazas, station garages, or airport hubs nearest to your destination.</p>
+        </div>
+        
+        <!-- Step 2 -->
+        <div class="work-step" id="step2">
+            <div class="step-num">2</div>
+            <h3>Pick Vehicle & Slot</h3>
+            <p>Select your vehicle category (Car or Bike), enter your license plate number, and select an available spot from our visual grid.</p>
+        </div>
+        
+        <!-- Step 3 -->
+        <div class="work-step" id="step3">
+            <div class="step-num">3</div>
+            <h3>Park & Go</h3>
+            <p>Receive your digital PDF/Printable ticket containing your entry gate access barcode. Drive straight to your reserved spot!</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

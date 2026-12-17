@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Administrator Access - PARKSMART{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper" style="background: radial-gradient(circle at 10% 20%, rgba(239, 68, 68, 0.03) 0%, transparent 40%),
+                                      radial-gradient(circle at 90% 80%, rgba(26, 115, 232, 0.03) 0%, transparent 40%);">
+    <div class="glass-card auth-card" id="adminLoginCard" style="border-top: 4px solid var(--red-occupied);">
+        <div class="auth-header">
+            <span class="badge badge-cancelled" style="margin-bottom:1rem; font-size:11px; padding:0.35rem 0.75rem;">
+                <i data-lucide="shield-alert" style="width:12px; height:12px; margin-right:4px; vertical-align:middle;"></i>
+                ADMINISTRATIVE ZONE ONLY
+            </span>
+            <h2>PARKSMART Admin</h2>
+            <p>Please enter your secure administrator credentials</p>
+        </div>
+        
+        <form id="adminLoginForm" action="{{ url_for('admin_login') }}" method="POST">
+            <div class="form-group">
+                <label for="adminUsername">Administrator Username</label>
+                <div class="password-input-wrapper">
+                    <input type="text" name="username" id="adminUsername" class="form-control" placeholder="E.g. admin" required>
+                </div>
+            </div>
+            
+            <div class="form-group" style="margin-bottom:2rem;">
+                <label for="adminPassword">Security Password</label>
+                <div class="password-input-wrapper">
+                    <input type="password" name="password" id="adminPassword" class="form-control" placeholder="••••••••" required>
+                    <span class="password-toggle-icon" data-target="adminPassword">
+                        <i data-lucide="eye"></i>
+                    </span>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-danger w-full" style="padding: 0.85rem; width: 100%; background:var(--red-occupied);">
+                <i data-lucide="shield-check"></i> Authenticate Operator
+            </button>
+        </form>
+        
+        <div class="auth-footer" style="margin-top:2rem;">
+            <a href="{{ url_for('index') }}" style="color:var(--secondary-color);">
+                <i data-lucide="arrow-left" style="width:14px; vertical-align:middle; margin-right:4px;"></i>
+                Back to Public Landing
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile Settings - PARKSMART{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i data-lucide="layout-dashboard"></i>
+            <span>User Panel</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard') }}">
+                    <i data-lucide="gauge"></i> Dashboard
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('book_slot') }}">
+                    <i data-lucide="calendar-plus"></i> Book Slot
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('booking_history') }}">
+                    <i data-lucide="history"></i> Booking History
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('parking_locations') }}">
+                    <i data-lucide="map-pin"></i> Find Garages
+                </a>
+            </li>
+            <li class="sidebar-item active">
+                <a href="{{ url_for('profile') }}">
+                    <i data-lucide="settings"></i> Profile Settings
+                </a>
+            </li>
+        </ul>
+    </aside>
+    
+    <!-- Main Console -->
+    <div class="dashboard-content">
+        <div class="dashboard-title-bar">
+            <div>
+                <h2>Profile Management</h2>
+                <p>Manage your license plate profiles, account contact detail information, and login passwords</p>
+            </div>
+        </div>
+        
+        <div class="bento-grid" style="grid-template-columns: 0.8fr 1.2fr;">
+            
+            <!-- Avatar Sidebar Details -->
+            <div class="glass-card profile-photo-container" style="justify-content:center; align-items:center; display:flex;">
+                <div class="profile-avatar-placeholder" id="avatarIcon">
+                    <!-- Get first letter of user name -->
+                    {{ session.get('user_name', 'U')[0] | upper }}
+                </div>
+                <div>
+                    <h3 style="font-weight:800; font-size:1.4rem; color:var(--secondary-color); margin-top:0.5rem;">
+                        {{ user.name }}
+                    </h3>
+                    <p style="color:#64748b; font-size:0.9rem;">{{ user.email }}</p>
+                    <span class="badge badge-active" style="margin-top:0.75rem;">Registered User</span>
+                </div>
+                
+                <div style="border-top:1px solid var(--border-light); width:100%; margin-top:1.5rem; padding-top:1.5rem; text-align:left; font-size:0.85rem; color:#64748b;">
+                    <p style="margin-bottom:0.5rem;"><strong style="color:var(--secondary-color);">Member Since:</strong> {{ user.created_at }}</p>
+                    <p>Accounts are protected by SHA256 hashed salts with logout session authentication guards.</p>
+                </div>
+            </div>
+            
+            <!-- Edit Forms Container -->
+            <div style="display:flex; flex-direction:column; gap:2rem;">
+                
+                <!-- Form 1: Info update -->
+                <div class="form-panel" style="margin:0;">
+                    <h3 style="font-size:1.2rem; font-weight:800; margin-bottom:1.5rem; color:var(--secondary-color); display:flex; align-items:center; gap:0.5rem;">
+                        <i data-lucide="user-cog" style="color:var(--primary-color);"></i>
+                        Update Contact Details
+                    </h3>
+                    
+                    <form id="profileInfoForm" action="{{ url_for('profile') }}" method="POST">
+                        <input type="hidden" name="action" value="update_info">
+                        
+                        <div class="form-group">
+                            <label for="profName">Full Name</label>
+                            <input type="text" name="name" id="profName" value="{{ user.name }}" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="profEmail">Email Address (Non-modifiable)</label>
+                                <input type="email" id="profEmail" value="{{ user.email }}" class="form-control" disabled style="background:#f1f5f9; cursor:not-allowed;">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="profPhone">Registered Phone Number</label>
+                                <input type="tel" name="phone" id="profPhone" value="{{ user.phone }}" class="form-control" maxlength="10" required>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary" style="margin-top:0.5rem;">
+                            <i data-lucide="save"></i> Save Changes
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Form 2: Password update -->
+                <div class="form-panel" style="margin:0;">
+                    <h3 style="font-size:1.2rem; font-weight:800; margin-bottom:1.5rem; color:var(--secondary-color); display:flex; align-items:center; gap:0.5rem;">
+                        <i data-lucide="key" style="color:#f59e0b;"></i>
+                        Change Security Password
+                    </h3>
+                    
+                    <form id="changePasswordForm" action="{{ url_for('profile') }}" method="POST">
+                        <input type="hidden" name="action" value="change_password">
+                        
+                        <div class="form-group">
+                            <label for="oldPassword">Current Password</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" name="old_password" id="oldPassword" class="form-control" placeholder="••••••••" required>
+                                <span class="password-toggle-icon" data-target="oldPassword">
+                                    <i data-lucide="eye"></i>
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="newPassword">New Password</label>
+                                <div class="password-input-wrapper">
+                                    <input type="password" name="new_password" id="newPassword" class="form-control" placeholder="••••••••" required>
+                                    <span class="password-toggle-icon" data-target="newPassword">
+                                        <i data-lucide="eye"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="confirmNewPassword">Confirm New Password</label>
+                                <div class="password-input-wrapper">
+                                    <input type="password" name="confirm_new" id="confirmNewPassword" class="form-control" placeholder="••••••••" required>
+                                    <span class="password-toggle-icon" data-target="confirmNewPassword">
+                                        <i data-lucide="eye"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-secondary" style="border-color:#f59e0b; color:#d97706; margin-top:0.5rem;">
+                            <i data-lucide="shield-alert"></i> Reset Password
+                        </button>
+                    </form>
+                </div>
+                
+            </div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

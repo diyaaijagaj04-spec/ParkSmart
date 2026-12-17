@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Console - PARKSMART{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    
+    <!-- Admin Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand" style="color:var(--red-occupied);">
+            <i data-lucide="shield"></i>
+            <span>Admin Control</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item active">
+                <a href="{{ url_for('admin_dashboard') }}">
+                    <i data-lucide="layout-grid"></i> Dashboard
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('manage_users') }}">
+                    <i data-lucide="users"></i> Manage Users
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('manage_slots') }}">
+                    <i data-lucide="parking-square"></i> Manage Slots
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('manage_locations') }}">
+                    <i data-lucide="map"></i> Manage Locations
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('manage_bookings') }}">
+                    <i data-lucide="book-open"></i> Manage Bookings
+                </a>
+            </li>
+        </ul>
+    </aside>
+    
+    <!-- Admin Content Console -->
+    <div class="dashboard-content">
+        <div class="dashboard-title-bar">
+            <div>
+                <h2>Administrator Console</h2>
+                <p>Global oversight of parking facility slots, user registers, locations, and active gate bookings</p>
+            </div>
+            <div>
+                <span class="badge badge-cancelled" style="padding:0.5rem 1rem; font-size:12px; font-weight:800;">
+                    <i data-lucide="user-check" style="width:14px; margin-right:4px; vertical-align:middle;"></i>
+                    Operator: {{ session.get('admin_username') }}
+                </span>
+            </div>
+        </div>
+        
+        <!-- Stats cards -->
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            <!-- Stat 1 -->
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h4>Registered Users</h4>
+                    <div class="stat-value">{{ stats.total_users }}</div>
+                </div>
+                <div class="stat-icon-box stat-icon-blue">
+                    <i data-lucide="users"></i>
+                </div>
+            </div>
+            
+            <!-- Stat 2 -->
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h4>Total Configured Slots</h4>
+                    <div class="stat-value">{{ stats.total_slots }}</div>
+                </div>
+                <div class="stat-icon-box stat-icon-orange">
+                    <i data-lucide="grid"></i>
+                </div>
+            </div>
+            
+            <!-- Stat 3 -->
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h4>Available Spots</h4>
+                    <div class="stat-value" style="color:var(--green-available);">{{ stats.available_slots }}</div>
+                </div>
+                <div class="stat-icon-box stat-icon-green">
+                    <i data-lucide="check-circle-2"></i>
+                </div>
+            </div>
+            
+            <!-- Stat 4 -->
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h4>Occupied Spots</h4>
+                    <div class="stat-value" style="color:var(--red-occupied);">{{ stats.occupied_slots }}</div>
+                </div>
+                <div class="stat-icon-box stat-icon-red">
+                    <i data-lucide="ban"></i>
+                </div>
+            </div>
+            
+            <!-- Stat 5 -->
+            <div class="stat-card">
+                <div class="stat-info">
+                    <h4>Today's Bookings</h4>
+                    <div class="stat-value">{{ stats.today_bookings }}</div>
+                </div>
+                <div class="stat-icon-box stat-icon-blue" style="background:rgba(26,115,232,0.15);">
+                    <i data-lucide="calendar"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bento Grid panel options -->
+        <div class="bento-grid" style="grid-template-columns: 1fr 1fr;">
+            <!-- Block 1: Overview and shortcuts -->
+            <div class="glass-card" style="padding: 2rem;">
+                <h3 style="font-size:1.3rem; font-weight:800; margin-bottom:1.5rem; color:var(--secondary-color); display:flex; align-items:center; gap:0.5rem;">
+                    <i data-lucide="sliders" style="color:var(--primary-color);"></i>
+                    Quick Management Shortcuts
+                </h3>
+                
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.2rem;">
+                    <a href="{{ url_for('manage_users') }}" style="text-decoration:none;" class="feature-card">
+                        <i data-lucide="user-x" style="color:var(--primary-color); margin-bottom:0.5rem;"></i>
+                        <h4 style="color:var(--secondary-color); font-weight:800;">Users</h4>
+                        <p style="font-size:0.8rem; color:#64748b;">Purge or audit accounts</p>
+                    </a>
+                    
+                    <a href="{{ url_for('manage_slots') }}" style="text-decoration:none;" class="feature-card">
+                        <i data-lucide="file-edit" style="color:#d97706; margin-bottom:0.5rem;"></i>
+                        <h4 style="color:var(--secondary-color); font-weight:800;">Parking Slots</h4>
+                        <p style="font-size:0.8rem; color:#64748b;">Add or toggle slot states</p>
+                    </a>
+                    
+                    <a href="{{ url_for('manage_locations') }}" style="text-decoration:none;" class="feature-card">
+                        <i data-lucide="map-pin" style="color:var(--green-available); margin-bottom:0.5rem;"></i>
+                        <h4 style="color:var(--secondary-color); font-weight:800;">Locations</h4>
+                        <p style="font-size:0.8rem; color:#64748b;">Plot map facilities</p>
+                    </a>
+                    
+                    <a href="{{ url_for('manage_bookings') }}" style="text-decoration:none;" class="feature-card">
+                        <i data-lucide="receipt" style="color:#6366f1; margin-bottom:0.5rem;"></i>
+                        <h4 style="color:var(--secondary-color); font-weight:800;">Bookings</h4>
+                        <p style="font-size:0.8rem; color:#64748b;">Cancel active parking logs</p>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Block 2: Operational Systems Status -->
+            <div class="glass-card" style="padding: 2rem; display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                    <h3 style="font-size:1.3rem; font-weight:800; margin-bottom:1rem; color:var(--secondary-color); display:flex; align-items:center; gap:0.5rem;">
+                        <i data-lucide="activity" style="color:var(--green-available);"></i>
+                        Operational System Log
+                    </h3>
+                    
+                    <ul style="list-style:none; display:flex; flex-direction:column; gap:0.85rem; font-size:0.9rem; color:#64748b;">
+                        <li style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-light); padding-bottom:0.5rem;">
+                            <span>Database Connection</span>
+                            <span style="color:var(--green-available); font-weight:700;"><span class="slot-status-indicator indicator-available"></span> ONLINE</span>
+                        </li>
+                        <li style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-light); padding-bottom:0.5rem;">
+                            <span>Session Locks & Cookies</span>
+                            <span style="color:var(--green-available); font-weight:700;"><span class="slot-status-indicator indicator-available"></span> ACTIVE</span>
+                        </li>
+                        <li style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-light); padding-bottom:0.5rem;">
+                            <span>Leaflet Tile Service</span>
+                            <span style="color:var(--green-available); font-weight:700;"><span class="slot-status-indicator indicator-available"></span> RESPONSIVE</span>
+                        </li>
+                        <li style="display:flex; justify-content:space-between; padding-bottom:0.5rem;">
+                            <span>System Port Bind</span>
+                            <span style="color:var(--primary-color); font-weight:700;">TCP 3000</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div style="background:rgba(239, 68, 68, 0.05); border:1px solid rgba(239, 68, 68, 0.15); border-radius:8px; padding:1rem; display:flex; gap:12px; align-items:center; margin-top:1.5rem;">
+                    <i data-lucide="shield-alert" style="color:var(--red-occupied); width:28px; height:28px; flex-shrink:0;"></i>
+                    <div style="font-size:0.85rem; color:#64748b;">
+                        <strong style="color:var(--red-occupied);">Developer Sandbox Mode:</strong>
+                        System operations are persistent. If the MySQL service is offline, our Flask engine runs standard queries with automated failover protections.
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

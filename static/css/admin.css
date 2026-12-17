@@ -1,0 +1,79 @@
+/* 
+ * PARKSMART - Admin Panel Styles
+ */
+
+.admin-header-badge {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--red-occupied);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    font-size: 0.75rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    font-weight: 700;
+}
+
+body.dark-mode .admin-header-badge {
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+}
+
+/* Action Controls */
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.btn-icon-blue { background: rgba(26, 115, 232, 0.1); color: var(--primary-color); }
+.btn-icon-blue:hover { background: var(--primary-color); color: #ffffff; }
+
+.btn-icon-red { background: rgba(239, 68, 68, 0.1); color: var(--red-occupied); }
+.btn-icon-red:hover { background: var(--red-occupied); color: #ffffff; }
+
+/* Location Map Clicking Helper */
+.map-helper-box {
+    background: rgba(26, 115, 232, 0.05);
+    border: 1.5px dashed rgba(26, 115, 232, 0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+body.dark-mode .map-helper-box {
+    background: rgba(26, 115, 232, 0.1);
+}
+
+/* Admin Modal Edit Layouts */
+.admin-modal-inputs {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+/* Slot status overrides */
+.slot-status-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+}
+.indicator-available { background-color: var(--green-available); }
+.indicator-occupied { background-color: var(--red-occupied); }

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Login - PARKSMART Parking System{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="glass-card auth-card" id="loginCard">
+        <div class="auth-header">
+            <h2>Welcome Back</h2>
+            <p>Access your PARKSMART booking dashboard</p>
+        </div>
+        
+        <form id="loginForm" action="{{ url_for('login') }}" method="POST">
+            <!-- Select Role -->
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label style="font-weight:700; margin-bottom:0.5rem; display:block; color:var(--secondary-color);">Login As</label>
+                <div style="display: flex; gap: 2rem; margin-top: 0.5rem; margin-bottom: 0.5rem; background: rgba(0,0,0,0.02); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-light);">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 600; color:var(--secondary-color);">
+                        <input type="radio" name="role" value="user" checked id="loginRoleUser" style="width:16px; height:16px;"> User
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 600; color:var(--secondary-color);">
+                        <input type="radio" name="role" value="admin" id="loginRoleAdmin" style="width:16px; height:16px;"> Admin
+                    </label>
+                </div>
+            </div>
+
+            <!-- User Login Fields -->
+            <div id="userLoginFields">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <div class="password-input-wrapper">
+                        <input type="email" name="email" id="loginEmail" class="form-control" placeholder="name@example.com">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Login Fields -->
+            <div id="adminLoginFields" style="display:none;">
+                <div class="form-group">
+                    <label for="loginUsername">Username</label>
+                    <div class="password-input-wrapper">
+                        <input type="text" name="username" id="loginUsername" class="form-control" placeholder="admin">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <div class="password-input-wrapper">
+                    <input type="password" name="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+                    <span class="password-toggle-icon" data-target="loginPassword">
+                        <i data-lucide="eye"></i>
+                    </span>
+                </div>
+            </div>
+            
+            <div class="remember-forgot">
+                <label>
+                    <input type="checkbox" name="remember" id="rememberMe"> Remember Me
+                </label>
+                <a href="#" class="forgot-password-link" onclick="showToast('Password recovery simulation: Please contact our support team at support@parksmart.com', 'info')">Forgot Password?</a>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-full" style="padding: 0.85rem; width: 100%;">
+                <i data-lucide="log-in"></i> Sign In
+            </button>
+        </form>
+        
+        <div class="social-login">
+            <button class="social-login-btn" onclick="showToast('Google OAuth simulated access.', 'success')">
+                <svg style="width:20px; height:20px" viewBox="0 0 24 24">
+                    <path fill="#EA4335" d="M12 5.04c1.66 0 3.2.57 4.38 1.69l3.27-3.27C17.67 1.54 15.01 1 12 1 7.24 1 3.2 3.73 1.24 7.72l3.85 2.99C6.01 7.25 8.78 5.04 12 5.04z"/>
+                    <path fill="#4285F4" d="M23.49 12.27c0-.81-.07-1.59-.2-2.34H12v4.44h6.45c-.28 1.47-1.11 2.71-2.36 3.55l3.66 2.84c2.14-1.97 3.38-4.87 3.38-8.49z"/>
+                    <path fill="#FBBC05" d="M5.09 10.71c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29L1.24 3.14C.45 4.73 0 6.51 0 8.42c0 1.91.45 3.69 1.24 5.28l3.85-2.99z"/>
+                    <path fill="#34A853" d="M12 23c3.24 0 5.97-1.07 7.96-2.91l-3.66-2.84c-1.1.74-2.5 1.18-4.3 1.18-3.22 0-5.99-2.21-6.91-5.67L1.24 13.7c1.96 3.99 6 6.72 10.76 6.72z"/>
+                </svg>
+            </button>
+            <button class="social-login-btn" onclick="showToast('Apple OAuth simulated access.', 'success')">
+                <i data-lucide="apple" style="font-size:1.2rem;"></i>
+            </button>
+        </div>
+        
+        <div class="auth-footer">
+            Don't have an account yet? <a href="{{ url_for('register') }}">Create an account</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const loginRoleUser = document.getElementById('loginRoleUser');
+        const loginRoleAdmin = document.getElementById('loginRoleAdmin');
+        const userSection = document.getElementById('userLoginFields');
+        const adminSection = document.getElementById('adminLoginFields');
+
+        function toggleLoginFields() {
+            if (loginRoleAdmin.checked) {
+                userSection.style.display = 'none';
+                adminSection.style.display = 'block';
+                userSection.querySelector('input').disabled = true;
+                adminSection.querySelector('input').disabled = false;
+            } else {
+                userSection.style.display = 'block';
+                adminSection.style.display = 'none';
+                userSection.querySelector('input').disabled = false;
+                adminSection.querySelector('input').disabled = true;
+            }
+        }
+
+        loginRoleUser.addEventListener('change', toggleLoginFields);
+        loginRoleAdmin.addEventListener('change', toggleLoginFields);
+        toggleLoginFields(); // Initial call
+    });
+</script>
+{% endblock %}

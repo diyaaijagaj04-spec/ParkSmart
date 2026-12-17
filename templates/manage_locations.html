@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Facility Locations - Admin Control{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    
+    <!-- Admin Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand" style="color:var(--red-occupied);">
+            <i data-lucide="shield"></i>
+            <span>Admin Control</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="{{ url_for('admin_dashboard') }}">
+                    <i data-lucide="layout-grid"></i> Dashboard
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('manage_users') }}">
+                    <i data-lucide="users"></i> Manage Users
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('manage_slots') }}">
+                    <i data-lucide="parking-square"></i> Manage Slots
+                </a>
+            </li>
+            <li class="sidebar-item active">
+                <a href="{{ url_for('manage_locations') }}">
+                    <i data-lucide="map"></i> Manage Locations
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('manage_bookings') }}">
+                    <i data-lucide="book-open"></i> Manage Bookings
+                </a>
+            </li>
+        </ul>
+    </aside>
+    
+    <!-- Main Content Console -->
+    <div class="dashboard-content">
+        <div class="dashboard-title-bar">
+            <div>
+                <h2>Manage Parking Facility Locations</h2>
+                <p>Register new parking plazas, set addresses, or locate coordinates using our click-to-fill map system</p>
+            </div>
+        </div>
+        
+        <div class="bento-grid" style="grid-template-columns: 0.82fr 1.18fr;">
+            
+            <!-- Add Location Panel Form -->
+            <div style="display:flex; flex-direction:column; gap:1.5rem;">
+                
+                <div class="form-panel" style="margin: 0;">
+                    <h3 style="font-size:1.25rem; font-weight:800; margin-bottom:1.5rem; color:var(--secondary-color);">
+                        <i data-lucide="map-pin" style="color:var(--primary-color); vertical-align:middle; margin-right:4px;"></i>
+                        Create Facility Location
+                    </h3>
+                    
+                    <form action="{{ url_for('manage_locations') }}" method="POST">
+                        <div class="form-group">
+                            <label for="addLocName">Parking Plaza Name</label>
+                            <input type="text" name="parking_name" id="addLocName" class="form-control" placeholder="E.g. Westside Transit Center" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="addLocAddress">Street Address</label>
+                            <input type="text" name="address" id="addLocAddress" class="form-control" placeholder="E.g. 789 Transit Blvd, SF" required>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="latInput">Latitude Coordinate</label>
+                                <input type="number" step="any" name="latitude" id="latInput" class="form-control" placeholder="E.g. 37.7749" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="lngInput">Longitude Coordinate</label>
+                                <input type="number" step="any" name="longitude" id="lngInput" class="form-control" placeholder="E.g. -122.4194" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Map capturing coordinate alert helper -->
+                        <div class="map-helper-box">
+                            <i data-lucide="info" style="flex-shrink:0;"></i>
+                            <span><strong>Tip:</strong> Click any spot on the Leaflet map to automatically fill the coordinate boxes above!</span>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding:0.8rem;">
+                            <i data-lucide="plus-square"></i> Save Facility
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Map and locations listing -->
+            <div style="display:flex; flex-direction:column; gap:1.5rem;">
+                <!-- Leaflet interactive map -->
+                <div class="map-container" id="leafletMap" style="height: 320px;"></div>
+                
+                <!-- Facility listing table -->
+                <div class="table-responsive">
+                    <table class="custom-table" id="locationsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Plaza Facility Name</th>
+                                <th>Address</th>
+                                <th>Coordinates</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if locations %}
+                                {% for loc in locations %}
+                                    <tr>
+                                        <td style="font-weight: 700;">#{{ loc.location_id }}</td>
+                                        <td style="font-weight: 700; color:var(--secondary-color);">{{ loc.parking_name }}</td>
+                                        <td style="font-size:0.85rem;">{{ loc.address }}</td>
+                                        <td style="font-size:0.8rem; font-family:monospace;">{{ loc.latitude }},<br>{{ loc.longitude }}</td>
+                                        <td style="text-align: right;">
+                                            <div class="action-buttons" style="justify-content:flex-end;">
+                                                <!-- Edit coordinates trigger -->
+                                                <button class="btn-icon btn-icon-blue" title="Edit Facility Details"
+                                                        onclick='openLocationEditModal({
+                                                            location_id: "{{ loc.location_id }}",
+                                                            parking_name: "{{ loc.parking_name }}",
+                                                            address: "{{ loc.address }}",
+                                                            latitude: "{{ loc.latitude }}",
+                                                            longitude: "{{ loc.longitude }}"
+                                                        })'>
+                                                    <i data-lucide="edit-2" style="width:14px;"></i>
+                                                </button>
+                                                
+                                                <!-- Delete facility -->
+                                                <button class="btn-icon btn-icon-red" title="Delete Facility" onclick="adminDeleteLocation('{{ loc.location_id }}')">
+                                                    <i data-lucide="trash-2" style="width:14px;"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" style="text-align: center; padding: 3rem; color: #64748b;">
+                                        <i data-lucide="map" style="margin: 0 auto 0.5rem auto; display:block; width:36px; height:36px;"></i>
+                                        No facilities configured.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Safe registration coordinate arrays -->
+<script id="locationsRegistry" type="application/json">
+    {{ locations | tojson }}
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        try {
+            const locations = JSON.parse(document.getElementById('locationsRegistry').textContent);
+            // Initialize Leaflet map with click-to-coordinate enabled!
+            initParkingMap(locations, true, 'latInput', 'lngInput');
+        } catch (e) {
+            console.error("Locations registry error: ", e);
+        }
+    });
+</script>
+{% endblock %}

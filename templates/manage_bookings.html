@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Booking Logs - Admin Control{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    
+    <!-- Admin Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand" style="color:var(--red-occupied);">
+            <i data-lucide="shield"></i>
+            <span>Admin Control</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="{{ url_for('admin_dashboard') }}">
+                    <i data-lucide="layout-grid"></i> Dashboard
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('manage_users') }}">
+                    <i data-lucide="users"></i> Manage Users
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('manage_slots') }}">
+                    <i data-lucide="parking-square"></i> Manage Slots
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('manage_locations') }}">
+                    <i data-lucide="map"></i> Manage Locations
+                </a>
+            </li>
+            <li class="sidebar-item active">
+                <a href="{{ url_for('manage_bookings') }}">
+                    <i data-lucide="book-open"></i> Manage Bookings
+                </a>
+            </li>
+        </ul>
+    </aside>
+    
+    <!-- Main Content Console -->
+    <div class="dashboard-content">
+        <div class="dashboard-title-bar">
+            <div>
+                <h2>Manage Parking Bookings</h2>
+                <p>Global monitor of reservation logs, with options to force-cancel active transactions or delete history logs</p>
+            </div>
+        </div>
+        
+        <!-- Filters and search -->
+        <div class="search-filter-bar">
+            <div class="search-input-wrapper" style="max-width:100%;">
+                <i data-lucide="search"></i>
+                <input type="text" id="searchBookings" class="form-control" placeholder="Search bookings by customer name, plate license, facility plaza, or booking IDs...">
+            </div>
+            
+            <select id="filterStatusSelect" class="form-control filter-select">
+                <option value="">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+            </select>
+        </div>
+        
+        <!-- Global bookings table -->
+        <div class="table-responsive">
+            <table class="custom-table" id="bookingsTable">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Customer / Email</th>
+                        <th>Facility Plaza</th>
+                        <th>Slot No.</th>
+                        <th>Plate Number</th>
+                        <th>Vehicle Class</th>
+                        <th>Date</th>
+                        <th>Entry Time</th>
+                        <th>Exit Time</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Operations</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if bookings %}
+                        {% for b in bookings %}
+                            <tr>
+                                <td style="font-weight: 700;">#{{ b.booking_id }}</td>
+                                <td>
+                                    <div style="font-weight: 600; color:var(--secondary-color);">{{ b.user_name }}</div>
+                                    <div style="font-size:11px; color:#64748b;">{{ b.user_email }}</div>
+                                </td>
+                                <td style="font-weight: 600;">{{ b.parking_name }}</td>
+                                <td style="font-weight: 800; color:var(--primary-color);">{{ b.slot_number }}</td>
+                                <td style="text-transform: uppercase; font-weight:700;">{{ b.vehicle_number }}</td>
+                                <td>
+                                    <span style="display:inline-flex; align-items:center; gap:4px;">
+                                        <i data-lucide="{{ 'car' if b.vehicle_type == 'Car' else 'bike' }}" style="width:14px; color:#64748b;"></i>
+                                        {{ b.vehicle_type }}
+                                    </span>
+                                </td>
+                                <td>{{ b.booking_date }}</td>
+                                <td>{{ b.entry_time }}</td>
+                                <td>{{ b.exit_time if b.exit_time else '--' }}</td>
+                                <td>
+                                    <span class="badge badge-{{ b.status.lower() }}">{{ b.status }}</span>
+                                </td>
+                                <td style="text-align: right;">
+                                    <div class="action-buttons" style="justify-content:flex-end;">
+                                        
+                                        <!-- Voucher Preview/Print for operators -->
+                                        <button class="btn-icon btn-icon-blue" title="Preview Receipt Ticket"
+                                                onclick='printBookingReceipt({
+                                                    booking_id: "{{ b.booking_id }}",
+                                                    customer_name: "{{ b.user_name }}",
+                                                    parking_name: "{{ b.parking_name }}",
+                                                    slot_number: "{{ b.slot_number }}",
+                                                    vehicle_type: "{{ b.vehicle_type }}",
+                                                    vehicle_number: "{{ b.vehicle_number }}",
+                                                    booking_date: "{{ b.booking_date }}",
+                                                    entry_time: "{{ b.entry_time }}",
+                                                    status: "{{ b.status }}"
+                                                })'>
+                                            <i data-lucide="receipt" style="width:14px;"></i>
+                                        </button>
+                                        
+                                        {% if b.status == 'Active' %}
+                                            <!-- Force cancellation -->
+                                            <button class="btn-icon" style="background:rgba(245,158,11,0.1); color:#d97706;" title="Force Cancel Booking" onclick="adminCancelBooking('{{ b.booking_id }}')">
+                                                <i data-lucide="ban" style="width:14px;"></i>
+                                            </button>
+                                        {% endif %}
+                                        
+                                        <!-- Permanent Purge -->
+                                        <button class="btn-icon btn-icon-red" title="Delete Log Record" onclick="adminDeleteBookingLog('{{ b.booking_id }}')">
+                                            <i data-lucide="trash-2" style="width:14px;"></i>
+                                        </button>
+                                    </div>
+                                        
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="11" style="text-align: center; padding: 3rem; color: #64748b;">
+                                <i data-lucide="receipt" style="margin: 0 auto 0.5rem auto; display:block; width:36px; height:36px;"></i>
+                                No booking log receipts exist in the system registry.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Setup table search and filters targeting bookings
+        // Search queries all columns; dropdown filter targets Status (Column Index 9)
+        setupTableSearchAndFilter('bookingsTable', 'searchBookings', 'filterStatusSelect', 9);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - Admin Control{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    
+    <!-- Admin Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand" style="color:var(--red-occupied);">
+            <i data-lucide="shield"></i>
+            <span>Admin Control</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="{{ url_for('admin_dashboard') }}">
+                    <i data-lucide="layout-grid"></i> Dashboard
+                </a>
+            </li>
+            <li class="sidebar-item active">
+                <a href="{{ url_for('manage_users') }}">
+                    <i data-lucide="users"></i> Manage Users
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('manage_slots') }}">
+                    <i data-lucide="parking-square"></i> Manage Slots
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('manage_locations') }}">
+                    <i data-lucide="map"></i> Manage Locations
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('manage_bookings') }}">
+                    <i data-lucide="book-open"></i> Manage Bookings
+                </a>
+            </li>
+        </ul>
+    </aside>
+    
+    <!-- Main Content Console -->
+    <div class="dashboard-content">
+        <div class="dashboard-title-bar">
+            <div>
+                <h2>Manage Users Directory</h2>
+                <p>Monitor customer profile contact details and delete registered driver accounts</p>
+            </div>
+        </div>
+        
+        <!-- Search bar -->
+        <div class="search-filter-bar">
+            <div class="search-input-wrapper" style="max-width:100%;">
+                <i data-lucide="search"></i>
+                <input type="text" id="searchUsers" class="form-control" placeholder="Search users by name, registered email address, or phone digits...">
+            </div>
+        </div>
+        
+        <!-- Users Table -->
+        <div class="table-responsive">
+            <table class="custom-table" id="usersTable">
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Full Name</th>
+                        <th>Email Address</th>
+                        <th>Phone Number</th>
+                        <th>Registered On</th>
+                        <th style="text-align: right;">Operations</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if users %}
+                        {% for u in users %}
+                            <tr>
+                                <td style="font-weight: 700;">#{{ u.user_id }}</td>
+                                <td style="font-weight: 600; color:var(--secondary-color);">{{ u.name }}</td>
+                                <td>{{ u.email }}</td>
+                                <td>{{ u.phone }}</td>
+                                <td>{{ u.created_at }}</td>
+                                <td style="text-align: right;">
+                                    <div class="action-buttons" style="justify-content:flex-end;">
+                                        <!-- Permanent Purge -->
+                                        <button class="btn-icon btn-icon-red" title="Delete User Account" onclick="adminDeleteUser('{{ u.user_id }}')">
+                                            <i data-lucide="trash-2" style="width:16px;"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 3rem; color: #64748b;">
+                                <i data-lucide="user-x" style="margin: 0 auto 0.5rem auto; display:block; width:36px; height:36px;"></i>
+                                No registered user accounts found in the database.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Init client-side table search targeting users table
+        setupTableSearchAndFilter('usersTable', 'searchUsers');
+    });
+</script>
+{% endblock %}

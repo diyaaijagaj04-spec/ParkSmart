@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Register - PARKSMART Parking System{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="glass-card auth-card" id="registerCard">
+        <div class="auth-header">
+            <h2>Join PARKSMART</h2>
+            <p>Create a free account to secure parking spots instantly</p>
+        </div>
+        
+        <form id="registerForm" action="{{ url_for('register') }}" method="POST">
+            <!-- Select Role -->
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label style="font-weight:700; margin-bottom:0.5rem; display:block; color:var(--secondary-color);">Select Registration Role</label>
+                <div style="display: flex; gap: 2rem; margin-top: 0.5rem; margin-bottom: 0.5rem; background: rgba(0,0,0,0.02); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-light);">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 600; color:var(--secondary-color);">
+                        <input type="radio" name="role" value="user" checked id="roleUser" style="width:16px; height:16px;"> User Account
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 600; color:var(--secondary-color);">
+                        <input type="radio" name="role" value="admin" id="roleAdmin" style="width:16px; height:16px;"> Admin Account
+                    </label>
+                </div>
+            </div>
+
+            <!-- User Fields Block -->
+            <div id="userFieldsSection">
+                <div class="form-group">
+                    <label for="regName">Full Name</label>
+                    <input type="text" name="name" id="regName" class="form-control" placeholder="John Doe">
+                </div>
+                
+                <div class="form-group">
+                    <label for="regEmail">Email Address</label>
+                    <input type="email" name="email" id="regEmail" class="form-control" placeholder="john@example.com">
+                    <small style="color:#64748b; font-size:11px;">We will never share your email with third parties.</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="regPhone">Phone Number</label>
+                    <input type="tel" name="phone" id="regPhone" class="form-control" placeholder="1234567890" maxlength="10">
+                    <small style="color:#64748b; font-size:11px;">Must contain exactly 10 digits.</small>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" name="password" id="regPassword" class="form-control" placeholder="••••••••">
+                            <span class="password-toggle-icon" data-target="regPassword">
+                                <i data-lucide="eye"></i>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="regConfirmPassword">Confirm Password</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" name="confirm_password" id="regConfirmPassword" class="form-control" placeholder="••••••••">
+                            <span class="password-toggle-icon" data-target="regConfirmPassword">
+                                <i data-lucide="eye"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Fields Block -->
+            <div id="adminFieldsSection" style="display:none;">
+                <div class="form-group">
+                    <label for="regAdminName">Admin Name</label>
+                    <input type="text" name="admin_name" id="regAdminName" class="form-control" placeholder="E.g. Security Supervisor">
+                </div>
+                
+                <div class="form-group">
+                    <label for="regAdminUsername">Username</label>
+                    <input type="text" name="username" id="regAdminUsername" class="form-control" placeholder="E.g. admin_john">
+                </div>
+
+                <div class="form-group">
+                    <label for="regAdminEmail">Email Address</label>
+                    <input type="email" name="admin_email" id="regAdminEmail" class="form-control" placeholder="admin@parksmart.com">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regAdminPassword">Password</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" name="admin_password" id="regAdminPassword" class="form-control" placeholder="••••••••">
+                            <span class="password-toggle-icon" data-target="regAdminPassword">
+                                <i data-lucide="eye"></i>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="regAdminConfirmPassword">Confirm Password</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" name="admin_confirm_password" id="regAdminConfirmPassword" class="form-control" placeholder="••••••••">
+                            <span class="password-toggle-icon" data-target="regAdminConfirmPassword">
+                                <i data-lucide="eye"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="remember-forgot" style="margin-bottom:2rem;">
+                <label style="font-size: 0.85rem;">
+                    <input type="checkbox" id="termsAgree" required> I agree to the PARKSMART Terms of Service and Privacy Policy
+                </label>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-full" style="padding: 0.85rem; width: 100%;">
+                <i data-lucide="user-plus"></i> Create Account
+            </button>
+        </form>
+        
+        <div class="auth-footer">
+            Already have an account? <a href="{{ url_for('login') }}">Sign In instead</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const roleUser = document.getElementById('roleUser');
+        const roleAdmin = document.getElementById('roleAdmin');
+        const userSection = document.getElementById('userFieldsSection');
+        const adminSection = document.getElementById('adminFieldsSection');
+
+        function toggleFields() {
+            if (roleAdmin.checked) {
+                userSection.style.display = 'none';
+                adminSection.style.display = 'block';
+                // Disable user fields so they are not validated/submitted
+                userSection.querySelectorAll('input').forEach(input => input.disabled = true);
+                adminSection.querySelectorAll('input').forEach(input => input.disabled = false);
+            } else {
+                userSection.style.display = 'block';
+                adminSection.style.display = 'none';
+                // Disable admin fields
+                userSection.querySelectorAll('input').forEach(input => input.disabled = false);
+                adminSection.querySelectorAll('input').forEach(input => input.disabled = true);
+            }
+        }
+
+        roleUser.addEventListener('change', toggleFields);
+        roleAdmin.addEventListener('change', toggleFields);
+        toggleFields(); // Initial call
+    });
+</script>
+{% endblock %}

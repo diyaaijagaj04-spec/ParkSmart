@@ -1,0 +1,6 @@
+{
+  "name": "PARKSMART - Parking Slot Registration System",
+  "description": "A premium, professional, and fully functional parking slot registration system with live interactive maps, booking management, search and filter features, and a comprehensive administrator dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
